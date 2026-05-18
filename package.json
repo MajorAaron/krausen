@@ -1,0 +1,10 @@
+{
+  "name": "krausen",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Krausen — your homebrew fermentation co-pilot. Inbox-first.",
+  "scripts": {
+    "dev": "netlify dev"
+  },
+  "dependencies": {}
+}

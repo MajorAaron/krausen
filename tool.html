@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Krausen — Batch Analyzer</title>
+<meta name="description" content="Paste your homebrew gravity readings. Get an instant AI batch analysis: predicted final gravity, packaging readiness, and off-flavor risks." />
+<link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="stylesheet" href="/styles.css" />
+<script defer src="https://us-assets.i.posthog.com/static/array.js"></script>
+<script>
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug getPageViewId captureTraceFeedback captureTraceMetric".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+  posthog.init('phc_QLq1IyOJF3FIKXvF462tepbZqLj4hHUl5j3OkXE1ReT', {api_host:'https://us.i.posthog.com'});
+</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">
+    <img src="/logo.png" alt="Krausen" class="brand-logo" onerror="this.style.display='none'" />
+    <span class="brand-mark">Krausen</span>
+  </a>
+  <nav class="topnav">
+    <a href="/">Home</a>
+    <a href="/tool.html" class="active">Batch Analyzer</a>
+  </nav>
+</header>
+
+<main class="tool-wrap">
+  <section class="tool-hero">
+    <h1>Drop in your readings. Get a real answer.</h1>
+    <p class="lead">Paste your batch details and gravity log. Krausen tells you if it's stuck, when it'll be done, and whether you should worry about off-flavors. No sign-up.</p>
+  </section>
+
+  <section class="tool-card">
+    <form id="batch-form" class="grid-form">
+      <div class="row">
+        <label>
+          <span>Beer style</span>
+          <input id="style" name="style" type="text" placeholder="e.g. American IPA, Hefeweizen, Imperial Stout" required />
+        </label>
+      </div>
+
+      <div class="row two">
+        <label>
+          <span>Original gravity (OG)</span>
+          <input id="og" name="og" type="number" step="0.001" min="1.000" max="1.200" placeholder="1.062" required />
+        </label>
+        <label>
+          <span>Target final gravity (FG)</span>
+          <input id="target_fg" name="target_fg" type="number" step="0.001" min="0.990" max="1.060" placeholder="1.012" required />
+        </label>
+      </div>
+
+      <div class="row">
+        <label>
+          <span>Yeast strain (optional)</span>
+          <input id="yeast" name="yeast" type="text" placeholder="e.g. Safale US-05, Wyeast 1056, WLP001" />
+        </label>
+      </div>
+
+      <div class="row">
+        <label>
+          <span>Gravity readings — one per line: <code>day, gravity, temp °F</code></span>
+          <textarea id="readings" name="readings" rows="7" placeholder="0, 1.062, 66
+2, 1.038, 67
+4, 1.020, 68
+6, 1.016, 68
+8, 1.014, 68
+10, 1.014, 68" required></textarea>
+        </label>
+        <button type="button" class="link-btn" id="load-sample">Load sample readings</button>
+      </div>
+
+      <button type="submit" class="cta-btn" id="analyze-btn">
+        <span class="btn-label">Analyze this batch</span>
+        <span class="btn-spin" aria-hidden="true"></span>
+      </button>
+      <p class="hint">Free. No login. Results in ~6 seconds.</p>
+    </form>
+  </section>
+
+  <section id="result" class="result-card hidden">
+    <div class="result-grid">
+      <div class="result-stat">
+        <span class="stat-label">Predicted FG</span>
+        <span id="r-fg" class="stat-value">—</span>
+      </div>
+      <div class="result-stat">
+        <span class="stat-label">Attenuation</span>
+        <span id="r-att" class="stat-value">—</span>
+      </div>
+      <div class="result-stat">
+        <span class="stat-label">ABV est.</span>
+        <span id="r-abv" class="stat-value">—</span>
+      </div>
+      <div class="result-stat">
+        <span class="stat-label">Fermentation health</span>
+        <span id="r-health" class="stat-value">—</span>
+      </div>
+      <div class="result-stat">
+        <span class="stat-label">Days to package</span>
+        <span id="r-days" class="stat-value">—</span>
+      </div>
+      <div class="result-stat">
+        <span class="stat-label">Off-flavor risk</span>
+        <span id="r-risk" class="stat-value">—</span>
+      </div>
+    </div>
+
+    <div class="result-prose">
+      <h3>Batch report</h3>
+      <div id="r-summary"></div>
+      <h4>What to do next</h4>
+      <ul id="r-actions"></ul>
+    </div>
+
+    <div class="subscribe-block">
+      <h3>Get the weekly digest</h3>
+      <p>One Sunday email with your active batches, predicted packaging dates, and anything Krausen thinks you should know.</p>
+      <form id="subscribe-form" class="inline-form">
+        <input id="email" type="email" placeholder="your@email.com" required />
+        <button type="submit" class="cta-btn small">Email me digests</button>
+      </form>
+      <p id="subscribe-status" class="hint"></p>
+    </div>
+
+    <div class="share-row">
+      <button class="link-btn" id="share-twitter">Share on X</button>
+      <button class="link-btn" id="share-copy">Copy result</button>
+      <button class="link-btn" id="new-batch">Analyze another batch</button>
+    </div>
+  </section>
+
+  <section class="recent-card">
+    <h3>Recent batches analyzed</h3>
+    <ul id="recent-list" class="recent-list"><li class="muted">Loading…</li></ul>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <p>Krausen · A Major Solutions Studio experiment · <a href="/">krausen.majorsolutions.studio</a></p>
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>
